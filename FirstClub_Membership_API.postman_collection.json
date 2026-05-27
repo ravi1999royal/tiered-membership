@@ -1,0 +1,247 @@
+{
+	"info": {
+		"_postman_id": "fc1b2a3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+		"name": "FirstClub Membership Program",
+		"description": "Backend APIs for the FirstClub Membership Program.\n\nFeatures:\n- Browse membership plans and tiers\n- Subscribe, upgrade, downgrade, and cancel memberships\n- Track active membership and expiry\n- Evaluate tier eligibility based on order history and cohort\n- Place orders (for tier evaluation demo)\n\nBase URL: http://localhost:8080",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "membershipId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Membership Plans",
+			"description": "APIs for browsing available membership plans",
+			"item": [
+				{
+					"name": "Get All Active Plans",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/plans",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "plans"]
+						},
+						"description": "Returns all currently active membership plans with pricing and duration details.\n\nSeeded plans:\n- Monthly Plan ($9.99 / 1 month)\n- Quarterly Plan ($24.99 / 3 months)\n- Yearly Plan ($89.99 / 12 months)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Membership Tiers",
+			"description": "APIs for browsing tiers and evaluating tier eligibility",
+			"item": [
+				{
+					"name": "Get All Active Tiers",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tiers",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiers"]
+						},
+						"description": "Returns all active tiers ordered by rank, with their configurable benefits.\n\nSeeded tiers:\n- Silver (rank 1): 5% discount, free delivery\n- Gold (rank 2): 10% discount, free delivery, exclusive deals\n- Platinum (rank 3): 15% discount, free delivery, exclusive deals, priority support, early access"
+					},
+					"response": []
+				},
+				{
+					"name": "Evaluate Eligible Tier for User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tiers/eligible/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiers", "eligible", "{{userId}}"]
+						},
+						"description": "Evaluates all tier criteria against the user's order history and cohort to determine the highest eligible tier.\n\nCriteria evaluated:\n- ORDER_COUNT: total orders placed by the user\n- MONTHLY_ORDER_VALUE: sum of order amounts in the current month\n- USER_COHORT: user's cohort (e.g., VIP)\n\nSeeded users for testing:\n- User 1 (Alice): 8 orders, REGULAR cohort\n- User 2 (Bob): 20 orders, VIP cohort\n- User 3 (Charlie): 3 orders, REGULAR cohort"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Memberships",
+			"description": "APIs for subscribing, upgrading, downgrading, cancelling, and tracking memberships",
+			"item": [
+				{
+					"name": "Subscribe to Membership",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 1,\n    \"planId\": 1,\n    \"tierId\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/memberships/subscribe",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "memberships", "subscribe"]
+						},
+						"description": "Creates a new membership for the user with the selected plan and tier.\n\nThe end date is auto-calculated based on plan duration.\nA user cannot subscribe if they already have an active membership.\n\nRequest body:\n- userId: ID of the user (seeded: 1=Alice, 2=Bob, 3=Charlie)\n- planId: ID of the plan (seeded: 1=Monthly, 2=Quarterly, 3=Yearly)\n- tierId: ID of the tier (seeded: 1=Silver, 2=Gold, 3=Platinum)"
+					},
+					"response": []
+				},
+				{
+					"name": "Upgrade Membership Tier",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"targetTierId\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/memberships/{{membershipId}}/upgrade",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "memberships", "{{membershipId}}", "upgrade"]
+						},
+						"description": "Upgrades the membership to a higher tier.\n\nThe target tier must have a higher rank than the current tier.\nFor example, Silver (rank 1) -> Gold (rank 2) or Platinum (rank 3).\n\nRequest body:\n- targetTierId: ID of the tier to upgrade to"
+					},
+					"response": []
+				},
+				{
+					"name": "Downgrade Membership Tier",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"targetTierId\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/memberships/{{membershipId}}/downgrade",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "memberships", "{{membershipId}}", "downgrade"]
+						},
+						"description": "Downgrades the membership to a lower tier.\n\nThe target tier must have a lower rank than the current tier.\nFor example, Gold (rank 2) -> Silver (rank 1).\n\nRequest body:\n- targetTierId: ID of the tier to downgrade to"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Membership",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/memberships/{{membershipId}}/cancel",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "memberships", "{{membershipId}}", "cancel"]
+						},
+						"description": "Cancels an active membership immediately.\n\nThe end date is set to today and the status changes to CANCELLED."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Active Membership by User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/memberships/user/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "memberships", "user", "{{userId}}"]
+						},
+						"description": "Returns the currently active membership for the user.\n\nIncludes plan details, tier name, benefits, start/end dates, and days remaining."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Membership History by User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/memberships/user/{{userId}}/history",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "memberships", "user", "{{userId}}", "history"]
+						},
+						"description": "Returns all memberships (active, cancelled, expired) for the user."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"description": "APIs for placing orders (used for tier eligibility evaluation)",
+			"item": [
+				{
+					"name": "Place an Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 1,\n    \"amount\": 250.00\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "orders"]
+						},
+						"description": "Records an order for a user.\n\nOrders contribute to tier eligibility criteria:\n- ORDER_COUNT: increments the user's total order count\n- MONTHLY_ORDER_VALUE: adds to the user's monthly order value total\n\nRequest body:\n- userId: ID of the user placing the order\n- amount: order amount (must be > 0)"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
